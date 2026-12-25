@@ -117,20 +117,10 @@ Some code belongs to ideas that were tested and not used in the final method (fo
 `16` and `23`, and the smooth lighting field in `src/verify/field.py`). Comments that mention the "project plan" or a
 file in `docs/` refer to working notes that are not included here.
 
-## Demo app
-
-`app/` holds a small local demo. It needs the datasets and the saved memory banks from step 2, and its own environment:
-
-```
-python -m venv --system-site-packages app/.venv
-app\.venv\Scripts\python.exe -m pip install -r app/requirements.txt
-app\run_demo.bat
-```
-
 ## Credits and licence
 
 The code in this repository is under the MIT licence (see `LICENSE`). The datasets, the pretrained models (DINOv2, Depth
 Anything V2) and MVTec's evaluation code keep their own licences. The baseline follows the recipe of
 [SuperADD](https://github.com/LukasRoom/SuperADD), written again for this project.
 
-An AI assistant (Claude, Anthropic) was used to support the software development; see the statement in the paper.
+
