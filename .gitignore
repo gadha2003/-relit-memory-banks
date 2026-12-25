@@ -1,0 +1,20 @@
+# Dataset (31 GB, read-only, CC BY-NC-SA: never commit or redistribute)
+/mvtec_ad_2/
+/data/
+# Run outputs and caches
+/results/
+/cache/
+*.npy
+*.npz
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+# Environment / secrets
+.env
+# Official MVTec code, downloaded by scripts/00_fetch_official_code.sh
+/third_party/
+*.pdf
+# Demo app: its own small environment (gradio needs a newer huggingface-hub than transformers allows)
+/app/.venv/
