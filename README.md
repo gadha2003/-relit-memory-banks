@@ -132,5 +132,3 @@ app\run_demo.bat
 The code in this repository is under the MIT licence (see `LICENSE`). The datasets, the pretrained models (DINOv2, Depth
 Anything V2) and MVTec's evaluation code keep their own licences. The baseline follows the recipe of
 [SuperADD](https://github.com/LukasRoom/SuperADD), written again for this project.
-
-An AI assistant (Claude, Anthropic) was used to support the software development; see the statement in the paper.
