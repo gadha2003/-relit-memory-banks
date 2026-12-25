@@ -1,0 +1,25 @@
+# B1: PatchCore (anomalib 2.8.0 PatchcoreModel, defaults) - the weak baseline.
+name: b1_patchcore
+method: b1
+data_root: null
+manifest: results/manifest.csv
+categories: [can, sheet_metal, wallplugs]   # pilot
+seed: 42
+
+backbone: wide_resnet50_2       # anomalib default
+layers: [layer2, layer3]        # anomalib default
+coreset_sampling_ratio: 0.1     # anomalib default
+num_neighbors: 9                # anomalib default (only affects its image score, which we do not use)
+image_size: [256, 256]          # anomalib default pre-processing (aspect ratio NOT kept)
+
+threshold_fraction: 8           # same 7/8 bank / 1/8 threshold split as B2
+eval_downscale: 4
+threshold_percentile: 95        # same threshold rules as B2
+threshold_factor: 1.421
+closing_radius: 26              # same post-processing as B2, so only the detector differs
+closing_angles: 16
+closing_lower_factor: 0.8
+binary_erosion: 1
+
+save_maps: true
+save_bank: true

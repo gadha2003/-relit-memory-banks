@@ -1,0 +1,16 @@
+# Visual overview of each lighting condition + descriptive checks on test_public:
+#  - are images of the same scene pixel-aligned across lightings? (phase correlation)
+#  - are defect masks the same across lightings?
+#  - how much of the change does a GLOBAL per-channel gain/offset explain? (R^2)
+# DESCRIPTIVE ONLY. Nothing measured here may be used to choose a hyperparameter of
+# the method (project plan rule 1). In particular the illumination-field model order is
+# NOT chosen from these numbers.
+name: lighting_overview
+data_root: null
+manifest: results/manifest.csv
+downscale: 4               # analyse at 1/4 resolution (speed; enough for alignment/fit)
+clip_low: 5                # pixels <= clip_low or >= clip_high are excluded from the fit
+clip_high: 250
+figure_scene_label: good   # which test_public scene to show in the figures
+figure_scene_id: 0
+workers: 8

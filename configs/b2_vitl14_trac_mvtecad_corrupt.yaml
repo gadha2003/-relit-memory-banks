@@ -1,0 +1,45 @@
+# Competitor (2026-12-14): TRAC-AD-style deepest-layer residual correction (src/baselines/trac_ad.py) on B2's SAVED bank.
+# Identical to b2_vitl14_mvtecad_corrupt.yaml except name and the keys below. Settings copied from TRAC-AD Sec. 3.3, fixed a priori;
+# max_images is ours (GPU time; paper: all fitting images). Bank file stores only a pointer to B2's bank.
+# ViT-L CONFIRMATION (2026-12-10, docs/prereg_vitl_confirm.md): identical to b2_vits14_mvtecad_corrupt.yaml except name, backbone, layers.
+# Controlled lighting-corruption suite on MVTec AD (scripts/14). Conditions fixed a priori; circular_directional is NOT evidence for method 3. Same recipe as b2_vits14.yaml.
+# B2: SuperADD-style DINO kNN detector, small backbone (fits a 4 GB GPU).
+# Values copied from SuperADD config.json unless marked "ours" (see docs/deviations.md).
+name: b2_vitl14_trac_mvtecad_corrupt
+method: b2
+data_root: data
+manifest: results/manifest_mvtec_ad_corrupt.csv
+categories: [bottle, hazelnut, metal_nut]   # a priori: objects with 3D shape (shading matters)
+seed: 42
+
+backbone: dinov2_vitl14_reg     # ViT-L/14, as on MVTec AD 2 (approved 2026-12-05)
+layers: [5, 11, 17, 23]         # same relative depths as on MVTec AD 2 ViT-L
+resize_factor: 0.625            # SuperADD
+tile_px: 644                    # SuperADD 640 with patch 16; 644 = 46 x 14 for patch 14 (ours)
+overlap_px: 126                 # SuperADD 128; 126 = 9 x 14 (ours)
+
+brightness_augmentation: [0.8, 1.2]   # SuperADD: one random factor per training image
+threshold_fraction: 8                 # SuperADD: images with i % 8 == 0 -> threshold set
+max_pool: 400000                # ours: random pre-sampling cap per layer (RAM limit)
+max_bank: 100000                # SuperADD max_database_size (per layer)
+subsampling_iterations: 100     # SuperADD
+subsampling_knn: 100            # SuperADD
+
+eval_downscale: 4               # SuperADD: anomaly maps at 1/4 of the original resolution
+threshold_percentile: 95        # SuperADD
+threshold_factor: 1.421         # SuperADD
+closing_radius: 26              # SuperADD (pixels at 1/4 resolution)
+closing_angles: 16              # SuperADD
+closing_lower_factor: 0.8       # SuperADD
+binary_erosion: 1               # SuperADD
+
+save_maps: true                 # float16 maps per test image (needed later by the lighting check)
+save_bank: true
+
+trac:
+  b2_name: b2_vitl14_mvtecad_corrupt
+  positions: 64        # TRAC-AD: token positions per fitting image
+  max_images: 64       # ours: fitting images used for responses (paper: all)
+  n_perm: 100          # TRAC-AD: parallel-analysis replicates
+  quantile: 0.95       # TRAC-AD
+keep_heldout_maps: true

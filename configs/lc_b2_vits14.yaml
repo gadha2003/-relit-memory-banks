@@ -1,0 +1,49 @@
+# Lighting check (ours) on top of B2 (DINOv2 ViT-S/14). Host banks come from the B2 pilot run.
+name: lc_b2_vits14
+data_root: null
+manifest: results/manifest.csv
+host_run: results/20261204-1145_b2_vits14       # banks/<category>.pt (fitted B2 detectors)
+categories: [can, sheet_metal, wallplugs]
+seed: 42
+
+# geometry
+verify_downscale: 2          # lighting check works at 1/2 resolution
+eval_downscale: 4            # = host map resolution
+retrieval_layer: 2           # index into B2 layers [2,5,8,11] -> block 8 (mid-level: appearance + some semantics)
+field_stride: 2              # every 2nd token in each direction feeds the illumination field
+crop_px: 24                  # patch size at verify resolution (about 2 tokens)
+align_radius: 4              # ZNCC search +-4 px at verify resolution (+-8 px full resolution)
+
+# clipping (raw 8-bit values; same "near" definition as the Phase 1 statistics)
+clip_low: 5
+clip_high: 250
+clip_explain_margin: 10      # field-predicted value within 10 grey levels of the limits counts as "saturated anyway"
+
+# photometric fit and field (bounds = the synthetic lighting family, fixed a priori)
+shrink_eps: 4.0
+gain_bounds: [0.4, 2.5]
+offset_bounds: [-128, 128]
+field_degree: 2
+
+# verdict thresholds: tau_dev / tau_res are TUNED by scripts/06_tune_lighting_check.py on synthetic
+# lighting of validation images; values here are only the starting point.
+tau_dev: 3.0
+tau_res: 1.5
+tau_rescore: 1.0             # tuned (see tune.tau_rescore_grid)
+tau_clip: 0.5                # fixed a priori: half the region's pixels clipped-and-explained -> cannot inspect
+rescore: true                # undo the field on the whole image and re-run the detector
+suppress_to: 0.95            # suppressed regions end at <= 0.95 x threshold
+
+# host post-processing (must equal the host's, read from B2 config)
+closing_radius: 26
+closing_angles: 16
+closing_lower_factor: 0.8
+binary_erosion: 1
+
+# tuning on synthetic validation data
+tune:
+  variants: [light, light_defect, defect]   # per validation image
+  target_jl_precision: 0.95                 # share of "just lighting" regions that are NOT synthetic defects
+  tau_dev_grid: [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 1.0e+9]
+  tau_res_grid: [1.0, 1.25, 1.5, 2.0, 3.0, 1.0e+9]
+  tau_rescore_grid: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]

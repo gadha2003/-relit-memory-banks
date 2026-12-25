@@ -1,0 +1,34 @@
+# Method 4 alone on MVTec AD 2 (competitor).
+# B2: SuperADD-style DINO kNN detector, small backbone (fits a 4 GB GPU).
+# Values copied from SuperADD config.json unless marked "ours" (see docs/deviations.md).
+name: b2_vits14_illumnorm
+method: b2
+data_root: null
+manifest: results/manifest.csv
+categories: [can, sheet_metal, wallplugs]   # pilot (ours: colour + saturated defects + strong local shifts)
+seed: 42
+
+backbone: dinov2_vits14_reg     # ours (SuperADD: dinov3_vith16plus). "_reg" = with registers, fewer artefact tokens
+layers: [2, 5, 8, 11]           # ours: same relative depths as SuperADD's [7,15,23,31] of 32 blocks
+resize_factor: 0.625            # SuperADD
+tile_px: 644                    # SuperADD 640 with patch 16; 644 = 46 x 14 for patch 14 (ours)
+overlap_px: 126                 # SuperADD 128; 126 = 9 x 14 (ours)
+
+brightness_augmentation: [0.8, 1.2]   # SuperADD: one random factor per training image
+threshold_fraction: 8                 # SuperADD: images with i % 8 == 0 -> threshold set
+max_pool: 400000                # ours: random pre-sampling cap per layer (RAM limit)
+max_bank: 100000                # SuperADD max_database_size (per layer)
+subsampling_iterations: 100     # SuperADD
+subsampling_knn: 100            # SuperADD
+
+eval_downscale: 4               # SuperADD: anomaly maps at 1/4 of the original resolution
+threshold_percentile: 95        # SuperADD
+threshold_factor: 1.421         # SuperADD
+closing_radius: 26              # SuperADD (pixels at 1/4 resolution)
+closing_angles: 16              # SuperADD
+closing_lower_factor: 0.8       # SuperADD
+binary_erosion: 1               # SuperADD
+
+save_maps: true                 # float16 maps per test image (needed later by the lighting check)
+save_bank: true
+illum_norm: 0.1               # ours (method 4), fixed a priori

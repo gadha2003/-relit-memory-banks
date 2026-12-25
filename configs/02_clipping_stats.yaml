@@ -1,0 +1,12 @@
+# Clipped-pixel and brightness statistics per category / split / lighting.
+# Descriptive only: nothing here is tuned. Two clipping definitions are reported:
+#   exact: pixel value 0 or 255 in any channel
+#   near:  pixel value <= 5 or >= 250 in any channel (catches sensors that saturate below 255)
+name: clipping_stats
+data_root: null
+manifest: results/manifest.csv
+splits: [train, validation, test_public, test_private, test_private_mixed]
+thresholds:
+  exact: {low: 0, high: 255}
+  near: {low: 5, high: 250}
+workers: 8

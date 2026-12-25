@@ -1,0 +1,37 @@
+# Competitor (2026-12-14): global histogram matching of EVERY image to the average histogram of the category's
+# memory-bank training images (src/verify/preproc.py). Identical to b2_vitl14.yaml except name and the keys below.
+# B2: SuperADD-style DINO kNN detector, small backbone (fits a 4 GB GPU).
+# Values copied from SuperADD config.json unless marked "ours" (see docs/deviations.md).
+name: b2_vitl14_histmatch
+method: b2
+data_root: null
+manifest: results/manifest.csv
+categories: [can, fabric, fruit_jelly, rice, sheet_metal, vial, wallplugs, walnuts]   # all 8; pilot categories first via --categories
+seed: 42
+
+backbone: dinov2_vitl14_reg     # ours: ViT-L/14 (24 blocks), approved 2026-12-05
+layers: [5, 11, 17, 23]         # ours: same relative depths as [2,5,8,11] of 12 blocks (also the TRAC-AD layers)
+resize_factor: 0.625            # SuperADD
+tile_px: 644                    # SuperADD 640 with patch 16; 644 = 46 x 14 for patch 14 (ours)
+overlap_px: 126                 # SuperADD 128; 126 = 9 x 14 (ours)
+
+brightness_augmentation: [0.8, 1.2]   # SuperADD: one random factor per training image
+threshold_fraction: 8                 # SuperADD: images with i % 8 == 0 -> threshold set
+max_pool: 400000                # ours: random pre-sampling cap per layer (RAM limit)
+max_bank: 100000                # SuperADD max_database_size (per layer)
+subsampling_iterations: 100     # SuperADD
+subsampling_knn: 100            # SuperADD
+
+eval_downscale: 4               # SuperADD: anomaly maps at 1/4 of the original resolution
+threshold_percentile: 95        # SuperADD
+threshold_factor: 1.421         # SuperADD
+closing_radius: 26              # SuperADD (pixels at 1/4 resolution)
+closing_angles: 16              # SuperADD
+closing_lower_factor: 0.8       # SuperADD
+binary_erosion: 1               # SuperADD
+
+save_maps: true                 # float16 maps per test image (needed later by the lighting check)
+
+preproc: histmatch
+save_bank: false          # disk space; held-out maps are kept instead
+keep_heldout_maps: true

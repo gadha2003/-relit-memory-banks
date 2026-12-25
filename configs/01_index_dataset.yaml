@@ -1,0 +1,3 @@
+# Build the image manifest (one row per image) and sanity-check the dataset layout.
+name: index_dataset
+data_root: null            # null -> use the DATA_ROOT environment variable
